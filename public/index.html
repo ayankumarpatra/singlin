@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#111015">
+  <title>Singlin — Karaoke Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body class="antialiased">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-2 2m3 5a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l12-3v13M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0Zm12-3a3 2 0 1 1-6 0 3 2 0 0 1 6 0Z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4-.8L20 7l-4-4L4 15z"/></symbol>
+  </svg>
+
+  <header class="border-b border-[#2a2732]">
+    <div class="shell topbar-inner mx-auto flex items-center justify-between">
+      <div class="wordmark"><span class="brand-icon"><svg class="icon"><use href="#i-wave"/></svg></span>singlin<span class="brand-dot">.</span></div>
+      <div class="mic-indicator" id="mic-indicator" role="status"><span></span><span id="mic-state">Mic off</span></div>
+    </div>
+  </header>
+
+  <main class="shell mx-auto">
+    <section class="intro">
+      <div class="intro-copy">
+        <h1>Take the <em>mic.</em></h1>
+        <p>Play a song softly in the background and watch the lyrics light up as you sing.</p>
+      </div>
+      <div class="waveform hidden sm:flex" aria-hidden="true">
+        <i style="--h:18%"></i><i style="--h:28%"></i><i style="--h:16%"></i><i style="--h:45%"></i><i style="--h:65%"></i><i style="--h:38%"></i><i style="--h:78%"></i><i style="--h:100%"></i><i style="--h:59%"></i><i style="--h:83%"></i><i style="--h:43%"></i><i style="--h:66%"></i><i style="--h:34%"></i><i style="--h:47%"></i><i style="--h:22%"></i><i style="--h:13%"></i>
+      </div>
+    </section>
+
+    <section class="card setup" aria-label="Song setup">
+      <form id="video-form">
+        <label for="video-url">YouTube link</label>
+        <div class="input-row">
+          <div class="input-shell">
+            <svg class="icon"><use href="#i-link"/></svg>
+            <input id="video-url" name="video" placeholder="https://www.youtube.com/watch?v=..." required autocomplete="off" spellcheck="false" inputmode="url">
+          </div>
+          <button class="button primary" type="submit">Load song <svg class="icon"><use href="#i-play"/></svg></button>
+        </div>
+      </form>
+      <p id="video-status" class="status" role="status" hidden></p>
+      <p id="lookup-status" class="status" role="status" hidden></p>
+    </section>
+
+    <div class="studio grid items-start gap-4">
+      <section class="card lyrics-card" aria-labelledby="lyrics-heading">
+        <div class="card-heading">
+          <div class="section-title"><span class="section-icon"><svg class="icon"><use href="#i-note"/></svg></span><h2 id="lyrics-heading">Lyrics</h2></div>
+          <button id="edit-lyrics" class="button secondary compact" type="button"><svg class="icon"><use href="#i-edit"/></svg> Paste lyrics</button>
+        </div>
+        <div id="lyrics-display" class="lyrics-display" aria-label="Song lyrics">
+          <div id="empty-lyrics" class="empty-lyrics">
+            <div class="empty-icon"><svg class="icon"><use href="#i-mic"/></svg></div>
+            <h3>Ready when you are</h3>
+            <p>Load a song to find lyrics, or paste your own.</p>
+            <button id="demo" class="text-button" type="button">Try a demo</button>
+          </div>
+          <div id="lyric-lines" class="lyric-lines" hidden></div>
+        </div>
+        <div class="lyrics-footer">
+          <div class="progress-group">
+            <div class="progress-caption"><span id="progress-label">Lyric progress</span><span id="word-count">0 / 0</span></div>
+            <progress id="progress" aria-labelledby="progress-label" max="1" value="0"></progress>
+          </div>
+          <button id="reset" class="button secondary compact" type="button" disabled aria-label="Reset lyrics progress"><svg class="icon"><use href="#i-reset"/></svg> Reset</button>
+        </div>
+      </section>
+
+      <aside class="flex flex-col gap-4">
+        <section class="card backing" aria-labelledby="backing-heading">
+          <div class="section-title"><span class="section-icon"><svg class="icon"><use href="#i-volume"/></svg></span><h2 id="backing-heading">Backing track</h2></div>
+          <div class="video-frame">
+            <div id="video-placeholder" class="video-placeholder"><span><svg class="icon"><use href="#i-play"/></svg></span><p>No video loaded</p></div>
+            <div id="video-mount" class="video-mount" hidden></div>
+          </div>
+          <div id="track-details" class="track-details" hidden>
+            <p id="track-title"></p>
+            <a id="youtube-link" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+          </div>
+          <div class="volume">
+            <div><label for="volume">Track volume</label><output id="volume-label" for="volume">15%</output></div>
+            <input id="volume" type="range" min="0" max="100" value="15">
+          </div>
+        </section>
+        <section class="card microphone" aria-labelledby="mic-heading">
+          <div class="section-title"><span class="section-icon"><svg class="icon"><use href="#i-mic"/></svg></span><h2 id="mic-heading">Microphone</h2></div>
+          <label for="language">Lyrics language</label>
+          <select id="language">
+            <option value="en-US">English</option><option value="hi-IN">Hindi</option>
+            <option value="bn-IN">Bengali</option><option value="es-ES">Spanish</option>
+            <option value="fr-FR">French</option><option value="de-DE">German</option>
+            <option value="it-IT">Italian</option><option value="pt-BR">Portuguese</option>
+            <option value="ja-JP">Japanese</option><option value="ko-KR">Korean</option>
+            <option value="zh-CN">Mandarin Chinese</option>
+          </select>
+          <button id="sing" class="button primary mt-3 w-full" type="button" disabled><svg class="icon"><use href="#i-mic"/></svg><span id="sing-label">Start singing</span></button>
+          <p id="mic-status" class="status" role="status">Load lyrics to enable the microphone. Headphones help keep the backing track out of the mic.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="lyrics-dialog" class="card lyrics-dialog" aria-labelledby="dialog-heading">
+    <div class="dialog-heading"><h2 id="dialog-heading">Add lyrics</h2><button id="close-dialog" class="button secondary compact" type="button" aria-label="Close lyrics editor">✕</button></div>
+    <form id="search-form">
+      <label for="lyrics-query">Find lyrics by song title and artist</label>
+      <div class="input-row">
+        <input id="lyrics-query" required maxlength="240" autocomplete="off" placeholder="Song title and artist">
+        <button class="button secondary" type="submit">Search</button>
+      </div>
+    </form>
+    <p id="search-status" class="status" role="status"></p>
+    <ul id="search-results" aria-label="Lyrics search results" hidden></ul>
+    <form id="paste-form">
+      <label for="lyrics-input">Or paste lyrics</label>
+      <textarea id="lyrics-input" rows="7" required maxlength="30000" placeholder="Paste the lyrics here. Keep each verse or line on a new line."></textarea>
+      <p id="paste-status" class="status" role="status"></p>
+      <button class="button primary" type="submit">Use lyrics</button>
+    </form>
+  </dialog>
+</body>
+</html>
